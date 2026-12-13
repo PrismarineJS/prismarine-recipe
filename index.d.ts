@@ -8,7 +8,7 @@ export declare class Recipe {
     delta: Array<RecipeItem>;
     requiresTable: boolean;
 
-    static find(itemType: number, metadata: number | null): Array<Recipe>;
+    static find(itemType: number, metadata?: number | null): Array<Recipe>;
 }
 export declare class RecipeItem {
     constructor(id: number, metadata: number | null, count: number);
