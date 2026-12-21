@@ -232,3 +232,47 @@ describe('Recipe', function () {
     })
   })
 })
+
+describe('Recipe.find metadata filtering, outShape deltas, and multi-registry isolation', function () {
+  it('filters Recipe.find by result metadata and computes outShape deltas', function () {
+    const registryA = {
+      items: {},
+      recipes: {
+        5: [
+          { result: { id: 5, metadata: 0, count: 4 }, inShape: [[{ id: 17, metadata: 0 }]] },
+          { result: { id: 5, metadata: 2, count: 4 }, inShape: [[{ id: 17, metadata: 2 }]] },
+          { result: { id: 5, count: 4 }, inShape: [[{ id: 17, metadata: null }]] }
+        ],
+        354: [
+          {
+            result: { id: 354, count: 1 },
+            inShape: [[335, 335, 335], [353, 344, 353], [296, 296, 296]],
+            outShape: [[325, 325, 325], [null, null, null], [null, null, null]]
+          }
+        ]
+      }
+    }
+    const registryB = {
+      items: {},
+      recipes: {
+        5: [{ result: { id: 5, metadata: 1, count: 4 }, inShape: [[{ id: 17, metadata: 1 }]] }]
+      }
+    }
+
+    const RecipeA = recipeLoader(registryA)
+    const RecipeB = recipeLoader(registryB)
+
+    // Loading registryB must not overwrite RecipeA's registry
+    const birch = RecipeA.find(5, 2)
+    assert.strictEqual(birch.length, 2)
+    assert.deepStrictEqual(birch.map(r => r.result.metadata), [2, null])
+    assert.strictEqual(RecipeB.find(5, 1).length, 1)
+    assert.strictEqual(RecipeB.find(5, 2).length, 0)
+
+    const cake = RecipeA.find(354)[0]
+    const milkDelta = cake.delta.find(d => d.id === 335)
+    const bucketDelta = cake.delta.find(d => d.id === 325)
+    assert.strictEqual(milkDelta.count, -3)
+    assert.strictEqual(bucketDelta.count, 3)
+  })
+})
