@@ -1,31 +1,53 @@
-export declare class Recipe {
-    constructor(recipeEnumItem: object);
+declare namespace loader {
+  export type RecipeEnumItem =
+    | number
+    | [number, number]
+    | {
+        id: number
+        metadata?: number | null
+        count?: number
+      }
+    | null
 
-    result: RecipeItem;
-    inShape: Array<Array<RecipeItem>>;
-    outShape: Array<Array<RecipeItem>>;
-    ingredients: Array<RecipeItem>;
-    delta: Array<RecipeItem>;
-    requiresTable: boolean;
+  export interface RawRecipeEnumEntry {
+    result: RecipeEnumItem
+    inShape?: RecipeEnumItem[][]
+    outShape?: RecipeEnumItem[][]
+    ingredients?: RecipeEnumItem[]
+  }
 
-    static find(itemType: number, metadata?: number | null): Array<Recipe>;
+  export class Recipe {
+    constructor (recipeEnumItem: RawRecipeEnumEntry | object)
+
+    result: RecipeItem
+    inShape: RecipeItem[][] | null
+    outShape: RecipeItem[][] | null
+    ingredients: RecipeItem[] | null
+    delta: RecipeItem[]
+    requiresTable: boolean
+
+    static find (itemType: number, metadata?: number | null): Recipe[]
+  }
+
+  export class RecipeItem {
+    constructor (id: number, metadata: number | null, count: number)
+
+    id: number
+    metadata: number | null
+    count: number
+
+    static fromEnum (itemFromRecipeEnum: RecipeEnumItem | object): RecipeItem
+    static clone (recipeItem: RecipeItem): RecipeItem
+  }
+
+  export type RecipeConstructor = typeof Recipe
+  export type RecipeItemConstructor = typeof RecipeItem
+
+  export interface RecipeClasses {
+    Recipe: RecipeConstructor
+    RecipeItem: RecipeItemConstructor
+  }
 }
-export declare class RecipeItem {
-    constructor(id: number, metadata: number | null, count: number);
 
-    id: number;
-    metadata: number | null;
-    count: number;
-
-    static fromEnum(itemFromRecipeEnum: object): RecipeItem;
-    static clone(recipeItem: RecipeItem): RecipeItem;
-}
-type RecipeConstructor = typeof Recipe;
-type RecipeItemConstructor = typeof RecipeItem;
-declare interface RecipeClasses {
-    Recipe: RecipeConstructor;
-    RecipeItem: RecipeItemConstructor;
-}
-declare function loader(mcVersion: string): RecipeClasses;
-export default loader;
-
+declare function loader (registryOrVersion: string | object): loader.RecipeClasses
+export = loader
